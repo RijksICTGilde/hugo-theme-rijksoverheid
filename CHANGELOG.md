@@ -9,6 +9,9 @@ volgt [Semantic Versioning](https://semver.org/lang/nl/).
 
 ### Opgelost
 
+* Zoeken: het zoekveld heeft een eigen rand (`--color-border-strong`). Zonder
+  focus was het alleen aan het vergrootglas en de voorbeeldtekst te
+  herkennen (WCAG 1.4.11). De rand van het venster zelf is niet veranderd.
 * Voet: vanaf 700px stond er 2.5rem tussen het kruimelpad en de rest van de
   voet in plaats van 1.5rem.
 
