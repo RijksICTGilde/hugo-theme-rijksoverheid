@@ -11,7 +11,13 @@ volgt [Semantic Versioning](https://semver.org/lang/nl/).
 
 * `<main>` heeft een naam: `aria-label="Inhoud"`. Het krijgt focus als doel
   van de skip-link, en hulpsoftware zei dan alleen "hoofdgebied". Laag 1
-  controleert de naam.
+  controleert de naam in de voorbeeldsite.
+
+### Overstappen
+
+* Heb je een eigen `baseof.html`, zet dan `aria-label="Inhoud"` op
+  `<main id="main-content" tabindex="-1">`. Hugo geeft geen fout als het
+  ontbreekt.
 
 ## [0.4.1] - 2026-12-08
 

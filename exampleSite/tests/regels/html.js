@@ -269,7 +269,8 @@ function checkSkipLink(html) {
   if (!main) return ["geen <main>"];
   if (main.attrs.get("id") !== "main-content") findings.push('<main> zonder id="main-content"');
   if (main.attrs.get("tabindex") !== "-1") findings.push('<main> zonder tabindex="-1"; de focus verhuist anders niet mee');
-  if (!main.attrs.get("aria-label") && !main.attrs.get("aria-labelledby")) {
+  // aria-labelledby telt als het er staat; of de id bestaat, ziet deze regel niet.
+  if (!(main.attrs.get("aria-label") ?? "").trim() && !(main.attrs.get("aria-labelledby") ?? "").trim()) {
     findings.push("<main> zonder naam; het krijgt focus via de skip-link (WCAG 4.1.2)");
   }
   const eerste = lijst.find((t) => !t.sluit && t.naam === "a");
