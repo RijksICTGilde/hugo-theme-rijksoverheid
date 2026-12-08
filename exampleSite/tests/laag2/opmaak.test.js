@@ -513,8 +513,13 @@ describe("knop naar boven bij focus (1.4.11)", () => {
             if (primary) document.documentElement.style.setProperty("--color-primary", primary);
             window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
             const knop = document.querySelector("a.back-to-top");
-            await new Promise((klaar) => {
-              const kijk = () => (knop.hidden ? requestAnimationFrame(kijk) : klaar());
+            const tot = performance.now() + 2000;
+            await new Promise((klaar, faal) => {
+              const kijk = () => {
+                if (!knop.hidden) klaar();
+                else if (performance.now() > tot) faal(new Error("a.back-to-top verschijnt niet na onderaan scrollen"));
+                else requestAnimationFrame(kijk);
+              };
               kijk();
             });
             const rust = getComputedStyle(knop).backgroundColor;
@@ -525,6 +530,7 @@ describe("knop naar boven bij focus (1.4.11)", () => {
             return {
               rust,
               focus: stijl.backgroundColor,
+              tekst: stijl.color,
               zichtbaar: knop.matches(":focus-visible"),
               ring: stijl.outlineColor,
               ringDik: parseFloat(stijl.outlineWidth),
@@ -543,6 +549,8 @@ describe("knop naar boven bij focus (1.4.11)", () => {
           assert.ok(m.ringDik >= 2, `de ring is ${m.ringDik}px`);
           const c = await contrast(page, m.ring, m.pagina);
           assert.ok(c >= 3, `de ring haalt ${c.toFixed(2)}:1 tegen de pagina`);
+          const t = await contrast(page, m.tekst, m.focus);
+          assert.ok(t >= 4.5, `de tekst haalt bij focus ${t.toFixed(2)}:1 tegen de vulling`);
         } finally {
           await page.close();
         }

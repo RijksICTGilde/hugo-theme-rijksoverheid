@@ -51,10 +51,11 @@ a.back-to-top {
      paginakleur eronder houdt de ring zichtbaar boven de gekleurde voet
      (--color-text op --color-banner haalt maar 1,8:1). */
   /* Bij focus blijft de vulling zoals ze is en is de ring de aanduiding. In
-     donker is --color-primary licht (standaard en bij een site met #80d5fc);
-     de wissel naar --color-text was dan van lichtblauw naar lichtgrijs,
-     1,3:1 tegen de rusttoestand (WCAG 1.4.11). Na :hover, zodat de vulling
-     ook onder de muis niet wisselt zolang de knop focus heeft. */
+     donker is --color-primary licht; de wissel naar --color-text was dan van
+     lichtblauw naar lichtgrijs, onder 3:1 tegen de rusttoestand (WCAG
+     1.4.11): 1,7:1 met de standaardkleuren, 1,3:1 bij een site met #80d5fc.
+     Na :hover, zodat de vulling ook onder de muis niet wisselt zolang de
+     knop focus heeft. */
   &:focus-visible {
     background-color: var(--color-primary);
     border-color: var(--color-primary);
