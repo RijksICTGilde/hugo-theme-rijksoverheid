@@ -10,9 +10,10 @@ volgt [Semantic Versioning](https://semver.org/lang/nl/).
 ### Opgelost
 
 * Zoeken: elk resultaat staat in de Tab-volgorde. Alleen het eerste stond
-  erin, de rest was alleen met de pijltjestoetsen te bereiken, zonder rol die
-  hulpsoftware die bediening laat melden (WCAG 4.1.2). De pijltjestoetsen
-  werken nog als extra.
+  erin; de rest was alleen met de pijltjestoetsen te bereiken, en
+  hulpsoftware meldde die bediening niet (WCAG 4.1.2). De pijltjestoetsen
+  werken nog als extra. De lijst heeft `role="list"`, omdat Safari de
+  lijstrol laat vallen bij `list-style: none`.
 
 ## [0.4.1] - 2026-12-08
 

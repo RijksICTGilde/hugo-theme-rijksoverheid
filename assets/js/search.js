@@ -274,11 +274,7 @@
 
       var link = document.createElement('a');
       link.href = buildSearchUrl(item.url, query);
-      // Elk resultaat staat in de Tab-volgorde: het is een lijst met links,
-      // geen samengestelde widget. Met alleen het eerste resultaat in de
-      // Tab-volgorde en de rest achter de pijltjestoetsen zou de lijst een
-      // rol als listbox nodig hebben om die bediening te melden (WCAG 4.1.2).
-      // De pijltjestoetsen werken als extra.
+      // Elke link staat in de Tab-volgorde; de pijltjestoetsen zijn een extra.
       link.className = 'search-result-item';
 
       // Niveau 2: het zoekvenster heeft zelf geen kop.
