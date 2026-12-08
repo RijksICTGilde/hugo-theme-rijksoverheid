@@ -7,6 +7,12 @@ volgt [Semantic Versioning](https://semver.org/lang/nl/).
 
 ## [Unreleased]
 
+### Opgelost
+
+* `<main>` heeft een naam: `aria-label="Inhoud"`. Het krijgt focus als doel
+  van de skip-link, en hulpsoftware zei dan alleen "hoofdgebied". Laag 1
+  controleert de naam.
+
 ## [0.4.1] - 2026-12-08
 
 ### Opgelost

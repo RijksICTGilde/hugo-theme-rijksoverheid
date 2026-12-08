@@ -9,8 +9,11 @@
     {{ partial "header.html" . }}
     {{- $searchEnabled := partial "search-enabled.html" . }}
     {{- /* tabindex="-1": zonder dat is <main> geen focusdoel en verhuist bij de
-           skip-link alleen de scrollpositie mee, niet de focus (WCAG 2.4.1). */}}
-    <main id="main-content" tabindex="-1">
+           skip-link alleen de scrollpositie mee, niet de focus (WCAG 2.4.1).
+           aria-label: wat focus kan krijgen, krijgt een naam, zodat
+           hulpsoftware na de skip-link "Inhoud" zegt en niet alleen
+           "hoofdgebied". Het woord sluit aan op de tekst van de skip-link. */}}
+    <main id="main-content" tabindex="-1" aria-label="Inhoud">
       {{- /* De melding over de zoekmarkering; search.js toont haar bij ?q=. Als
              eerste kind van <main> is ze de eerste focusstop van de inhoud en
              sluit ze aan op de navigatie (toast.css). */}}

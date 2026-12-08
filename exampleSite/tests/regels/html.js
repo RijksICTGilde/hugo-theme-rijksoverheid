@@ -261,7 +261,7 @@ function checkLandmarkNamen(html) {
   return findings;
 }
 
-/** Skip-link naar `<main id="main-content" tabindex="-1">` als eerste link (WCAG 2.4.1). */
+/** Skip-link naar `<main id="main-content" tabindex="-1">` met een naam als eerste link (WCAG 2.4.1, 4.1.2). */
 function checkSkipLink(html) {
   const findings = [];
   const lijst = tags(html);
@@ -269,6 +269,9 @@ function checkSkipLink(html) {
   if (!main) return ["geen <main>"];
   if (main.attrs.get("id") !== "main-content") findings.push('<main> zonder id="main-content"');
   if (main.attrs.get("tabindex") !== "-1") findings.push('<main> zonder tabindex="-1"; de focus verhuist anders niet mee');
+  if (!main.attrs.get("aria-label") && !main.attrs.get("aria-labelledby")) {
+    findings.push("<main> zonder naam; het krijgt focus via de skip-link (WCAG 4.1.2)");
+  }
   const eerste = lijst.find((t) => !t.sluit && t.naam === "a");
   if (!eerste || eerste.attrs.get("href") !== "#main-content") {
     findings.push("de eerste link op de pagina is niet de skip-link naar #main-content");
