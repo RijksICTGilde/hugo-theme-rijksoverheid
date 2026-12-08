@@ -7,6 +7,13 @@ volgt [Semantic Versioning](https://semver.org/lang/nl/).
 
 ## [Unreleased]
 
+### Opgelost
+
+* Knop naar boven: bij focus blijft de vulling hetzelfde en is de ring de
+  aanduiding. In donker wisselde de knop van lichtblauw naar lichtgrijs,
+  1,3:1 tegen de rusttoestand (WCAG 1.4.11). Bij hover wisselt de vulling
+  nog wel.
+
 ## [0.4.1] - 2026-12-08
 
 ### Opgelost
