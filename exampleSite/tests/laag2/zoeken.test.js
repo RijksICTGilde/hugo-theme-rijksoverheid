@@ -102,3 +102,39 @@ describe("een item per kop (index.json)", () => {
     });
   }
 });
+
+describe("resultaten met het toetsenbord", () => {
+  // Alleen het eerste resultaat in de Tab-volgorde en de rest achter de
+  // pijltjestoetsen is een samengestelde widget zonder rol: hulpsoftware meldt
+  // die bediening niet (WCAG 4.1.2). Elk resultaat hoort met Tab bereikbaar te
+  // zijn; de pijltjestoetsen werken als extra.
+  test("met Tab ga je van het ene resultaat naar het volgende", async () => {
+    const page = await browser.newPage();
+    try {
+      await page.setViewport(BREED);
+      await page.goto(`${baseUrl}/`, { waitUntil: "load" });
+      const knop = await zichtbaar(page, ".search-trigger");
+      await knop.focus();
+      await page.keyboard.press("Enter");
+      await page.type("#search-input", "hugo");
+      await page.waitForFunction(() => document.querySelectorAll("#search-results a.search-result-item").length > 1, { timeout: 5000 });
+
+      const uitTabVolgorde = await page.$$eval("#search-results a.search-result-item", (links) => links.filter((a) => a.tabIndex < 0).length);
+      assert.equal(uitTabVolgorde, 0, `${uitTabVolgorde} resultaten staan niet in de Tab-volgorde`);
+
+      await page.focus("#search-results a.search-result-item");
+      await page.keyboard.press("Tab");
+      const tweede = await page.evaluate(() => {
+        const links = [...document.querySelectorAll("#search-results a.search-result-item")];
+        return links.indexOf(document.activeElement);
+      });
+      assert.equal(tweede, 1, "Tab vanaf het eerste resultaat gaat niet naar het tweede");
+
+      await page.keyboard.press("ArrowUp");
+      const terug = await page.evaluate(() => document.activeElement?.matches("#search-results a.search-result-item:first-of-type, #search-results li:first-child a"));
+      assert.ok(terug, "de pijl omhoog werkt niet meer als extra");
+    } finally {
+      await page.close();
+    }
+  });
+});

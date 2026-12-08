@@ -7,6 +7,13 @@ volgt [Semantic Versioning](https://semver.org/lang/nl/).
 
 ## [Unreleased]
 
+### Opgelost
+
+* Zoeken: elk resultaat staat in de Tab-volgorde. Alleen het eerste stond
+  erin, de rest was alleen met de pijltjestoetsen te bereiken, zonder rol die
+  hulpsoftware die bediening laat melden (WCAG 4.1.2). De pijltjestoetsen
+  werken nog als extra.
+
 ## [0.4.1] - 2026-12-08
 
 ### Opgelost
