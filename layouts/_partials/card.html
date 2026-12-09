@@ -19,7 +19,7 @@
   {{ if and $page.Params.card_date (not $page.Date.IsZero) }}
   <p class="card-date"><time datetime="{{ $page.Date.Format "2006-01-02" }}">{{ $page.Date | time.Format ":date_long" }}</time></p>
   {{ end }}
-  {{ with $page.Params.card_description | default $page.Params.description }}
+  {{ with $page.Params.card_description | default $page.Description }}
   <p>{{ . }}</p>
   {{ end }}
 </article>
