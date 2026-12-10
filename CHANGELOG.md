@@ -9,6 +9,15 @@ volgt [Semantic Versioning](https://semver.org/lang/nl/).
 
 ### Opgelost
 
+* `<main>` heeft een naam: `aria-label="Inhoud"`. Het krijgt focus als doel
+  van de skip-link, en hulpsoftware zei dan alleen "hoofdgebied". Laag 1
+  controleert de naam in de voorbeeldsite.
+
+### Overstappen
+
+* Heb je een eigen `baseof.html`, zet dan `aria-label="Inhoud"` op
+  `<main id="main-content" tabindex="-1">`. Hugo geeft geen fout als het
+  ontbreekt.
 * Knop naar boven: bij focus blijft de vulling hetzelfde en is de ring de
   aanduiding. In donker wisselde de knop van lichtblauw naar lichtgrijs,
   onder 3:1 tegen de rusttoestand (WCAG 1.4.11): 1,7:1 met de

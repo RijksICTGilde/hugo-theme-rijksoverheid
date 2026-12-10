@@ -193,14 +193,18 @@ const HTML_REGELS = [
     naam: "skip-link-en-main",
     check: html.checkSkipLink,
     slecht: [
-      ['<a href="/x">x</a><main id="main-content" tabindex="-1"></main>'],
-      ['<a href="#main-content">Ga</a><main id="anders" tabindex="-1"></main>'],
-      ['<a href="#main-content">Ga</a><main id="main-content"></main>'],
+      ['<a href="/x">x</a><main id="main-content" tabindex="-1" aria-label="Inhoud"></main>'],
+      ['<a href="#main-content">Ga</a><main id="anders" tabindex="-1" aria-label="Inhoud"></main>'],
+      ['<a href="#main-content">Ga</a><main id="main-content" aria-label="Inhoud"></main>'],
+      ['<a href="#main-content">Ga</a><main id="main-content" tabindex="-1"></main>'],
+      ['<a href="#main-content">Ga</a><main id="main-content" tabindex="-1" aria-label></main>'],
+      ['<a href="#main-content">Ga</a><main id="main-content" tabindex="-1" aria-label=""></main>'],
+      ['<a href="#main-content">Ga</a><main id="main-content" tabindex="-1" aria-label=" "></main>'],
       ["<p>Zonder main</p>"],
     ],
     goed: [
-      ['<a href="#main-content" class="skip-link">Ga naar de inhoud</a><nav></nav><main id="main-content" tabindex="-1"></main>'],
-      ["<a href=#main-content>Ga</a><main id=main-content tabindex=-1></main>"],
+      ['<a href="#main-content" class="skip-link">Ga naar de inhoud</a><nav></nav><main id="main-content" tabindex="-1" aria-label="Inhoud"></main>'],
+      ["<a href=#main-content>Ga</a><main id=main-content tabindex=-1 aria-labelledby=kop><h1 id=kop>Inhoud</h1></main>"],
     ],
   },
   {
