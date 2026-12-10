@@ -9,6 +9,11 @@ volgt [Semantic Versioning](https://semver.org/lang/nl/).
 
 ### Opgelost
 
+* Zoeken: elk resultaat staat in de Tab-volgorde. Alleen het eerste stond
+  erin; de rest was alleen met de pijltjestoetsen te bereiken, en
+  hulpsoftware meldde die bediening niet (WCAG 4.1.2). De pijltjestoetsen
+  werken nog als extra. De lijst heeft `role="list"`, omdat Safari de
+  lijstrol laat vallen bij `list-style: none`.
 * Kaart: de beschrijving komt uit `.Description` in plaats van
   `.Params.description`. Hugo 0.172 waarschuwt voor `.Params.description`, en
   een site die met `--panicOnWarning` bouwt, faalde daarop. De uitvoer is

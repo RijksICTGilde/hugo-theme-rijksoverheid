@@ -269,13 +269,13 @@
     }
 
     var fragment = document.createDocumentFragment();
-    results.forEach(function (result, i) {
+    results.forEach(function (result) {
       var item = result.item;
 
       var link = document.createElement('a');
       link.href = buildSearchUrl(item.url, query);
+      // Elke link staat in de Tab-volgorde; de pijltjestoetsen zijn een extra.
       link.className = 'search-result-item';
-      link.tabIndex = i === 0 ? 0 : -1;
 
       // Niveau 2: het zoekvenster heeft zelf geen kop.
       var title = document.createElement('h2');
