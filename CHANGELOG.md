@@ -7,6 +7,13 @@ volgt [Semantic Versioning](https://semver.org/lang/nl/).
 
 ## [Unreleased]
 
+### Opgelost
+
+* Kaart: de beschrijving komt uit `.Description` in plaats van
+  `.Params.description`. Hugo 0.172 waarschuwt voor `.Params.description`, en
+  een site die met `--panicOnWarning` bouwt, faalde daarop. De uitvoer is
+  niet veranderd.
+
 ## [0.4.1] - 2026-12-08
 
 ### Opgelost
