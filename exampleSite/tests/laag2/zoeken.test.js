@@ -102,3 +102,50 @@ describe("een item per kop (index.json)", () => {
     });
   }
 });
+
+describe("resultaten met het toetsenbord", () => {
+  // Alleen het eerste resultaat in de Tab-volgorde en de rest achter de
+  // pijltjestoetsen is een samengestelde widget zonder rol: hulpsoftware meldt
+  // die bediening niet (WCAG 4.1.2). Elk resultaat hoort met Tab bereikbaar te
+  // zijn; de pijltjestoetsen werken als extra.
+  test("met Tab ga je van het ene resultaat naar het volgende", async () => {
+    const woord = "hugo";
+    const page = await browser.newPage();
+    try {
+      await page.setViewport(BREED);
+      await page.goto(`${baseUrl}/`, { waitUntil: "load" });
+      const knop = await zichtbaar(page, ".search-trigger");
+      assert.ok(knop, "geen zichtbare .search-trigger");
+      await knop.focus();
+      await page.keyboard.press("Enter");
+      await page.type("#search-input", woord);
+      // Wacht op de resultaten van precies dit woord, niet van een deel ervan.
+      await page.waitForFunction(
+        (w) => {
+          const links = document.querySelectorAll("#search-results a.search-result-item");
+          return links.length > 1 && new URL(links[0].href).searchParams.get("q") === w;
+        },
+        { timeout: 5000 },
+        woord,
+      );
+
+      const uitTabVolgorde = await page.$$eval("#search-results a.search-result-item", (links) => links.filter((a) => a.tabIndex < 0).length);
+      assert.equal(uitTabVolgorde, 0, `${uitTabVolgorde} resultaten staan niet in de Tab-volgorde`);
+
+      const positie = () =>
+        page.evaluate(() => [...document.querySelectorAll("#search-results a.search-result-item")].indexOf(document.activeElement));
+
+      await page.focus("#search-results a.search-result-item");
+      await page.keyboard.press("Tab");
+      assert.equal(await positie(), 1, "Tab vanaf het eerste resultaat gaat niet naar het tweede");
+
+      await page.keyboard.press("ArrowUp");
+      assert.equal(await positie(), 0, "de pijl omhoog vanaf het tweede resultaat gaat niet naar het eerste");
+
+      await page.keyboard.press("ArrowDown");
+      assert.equal(await positie(), 1, "de pijl omlaag vanaf het eerste resultaat gaat niet naar het tweede");
+    } finally {
+      await page.close();
+    }
+  });
+});

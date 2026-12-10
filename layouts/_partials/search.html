@@ -37,7 +37,8 @@
     </div>
     {{ end }}
     <p id="search-status" class="visually-hidden" role="status"></p>
-    <ul id="search-results" class="search-results" aria-label="Zoekresultaten"></ul>
+    {{- /* role="list": Safari laat de lijstrol vallen bij list-style: none. */}}
+    <ul id="search-results" class="search-results" role="list" aria-label="Zoekresultaten"></ul>
   </div>
 </dialog>
 

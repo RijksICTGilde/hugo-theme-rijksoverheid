@@ -497,6 +497,68 @@ describe("knop naar boven bij de rechterkolom (2.4.11)", () => {
   }
 });
 
+describe("knop naar boven bij focus (1.4.11)", () => {
+  // In donker is --color-primary licht, standaard en bij een site die het
+  // token overschrijft. Wisselde de vulling bij focus naar --color-text, dan
+  // was dat 1,3:1 tegen de rusttoestand. De ring is de aanduiding; de
+  // vulling blijft.
+  const PRIMARY = { "theme-standaard": null, "lichte primary in donker": "light-dark(#007bc7, #80d5fc)" };
+
+  for (const voorkeur of ["light", "dark"]) {
+    for (const [naam, primary] of Object.entries(PRIMARY)) {
+      test(`de vulling wisselt niet en de ring haalt 3:1 tegen de pagina (${voorkeur}, ${naam})`, async () => {
+        const page = await open("/onderdelen/lange-pagina/", { voorkeur });
+        try {
+          const m = await page.evaluate(async (primary) => {
+            if (primary) document.documentElement.style.setProperty("--color-primary", primary);
+            window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+            const knop = document.querySelector("a.back-to-top");
+            const tot = performance.now() + 2000;
+            await new Promise((klaar, faal) => {
+              const kijk = () => {
+                if (!knop.hidden) klaar();
+                else if (performance.now() > tot) faal(new Error("a.back-to-top verschijnt niet na onderaan scrollen"));
+                else requestAnimationFrame(kijk);
+              };
+              kijk();
+            });
+            const rust = getComputedStyle(knop).backgroundColor;
+            knop.focus();
+            // .button heeft een transitie op alles; meet de eindtoestand.
+            for (const animatie of knop.getAnimations()) animatie.finish();
+            const stijl = getComputedStyle(knop);
+            return {
+              rust,
+              focus: stijl.backgroundColor,
+              tekst: stijl.color,
+              zichtbaar: knop.matches(":focus-visible"),
+              ring: stijl.outlineColor,
+              ringDik: parseFloat(stijl.outlineWidth),
+              // Via een element, zodat light-dark() uit de tokens is opgelost.
+              pagina: (() => {
+                const proef = document.body.appendChild(document.createElement("div"));
+                proef.style.backgroundColor = "var(--color-bg-page)";
+                const kleur = getComputedStyle(proef).backgroundColor;
+                proef.remove();
+                return kleur;
+              })(),
+            };
+          }, primary);
+          assert.ok(m.zichtbaar, "de knop krijgt geen :focus-visible");
+          assert.equal(m.focus, m.rust, "de vulling wisselt bij focus");
+          assert.ok(m.ringDik >= 2, `de ring is ${m.ringDik}px`);
+          const c = await contrast(page, m.ring, m.pagina);
+          assert.ok(c >= 3, `de ring haalt ${c.toFixed(2)}:1 tegen de pagina`);
+          const t = await contrast(page, m.tekst, m.focus);
+          assert.ok(t >= 4.5, `de tekst haalt bij focus ${t.toFixed(2)}:1 tegen de vulling`);
+        } finally {
+          await page.close();
+        }
+      });
+    }
+  }
+});
+
 describe("brede pagina (wide)", () => {
   // Het artikel loopt over de volle breedte, de lopende tekst niet: die is zo
   // breed als twee van de drie kaartkolommen (card-grid.css), en nooit breder
