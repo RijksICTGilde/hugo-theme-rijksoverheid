@@ -14,6 +14,10 @@ volgt [Semantic Versioning](https://semver.org/lang/nl/).
   hulpsoftware meldde die bediening niet (WCAG 4.1.2). De pijltjestoetsen
   werken nog als extra. De lijst heeft `role="list"`, omdat Safari de
   lijstrol laat vallen bij `list-style: none`.
+* Kaart: de beschrijving komt uit `.Description` in plaats van
+  `.Params.description`. Hugo 0.172 waarschuwt voor `.Params.description`, en
+  een site die met `--panicOnWarning` bouwt, faalde daarop. De uitvoer is
+  niet veranderd.
 
 ## [0.4.1] - 2026-12-08
 
