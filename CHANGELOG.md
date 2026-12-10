@@ -9,6 +9,11 @@ volgt [Semantic Versioning](https://semver.org/lang/nl/).
 
 ### Opgelost
 
+* Knop naar boven: bij focus blijft de vulling hetzelfde en is de ring de
+  aanduiding. In donker wisselde de knop van lichtblauw naar lichtgrijs,
+  onder 3:1 tegen de rusttoestand (WCAG 1.4.11): 1,7:1 met de
+  standaardkleuren, 1,3:1 met `#80d5fc` als `--color-primary`. Bij hover
+  wisselt de vulling nog wel.
 * Zoeken: elk resultaat staat in de Tab-volgorde. Alleen het eerste stond
   erin; de rest was alleen met de pijltjestoetsen te bereiken, en
   hulpsoftware meldde die bediening niet (WCAG 4.1.2). De pijltjestoetsen
