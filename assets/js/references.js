@@ -40,6 +40,32 @@
     var shift = Math.min(0, vw - MARGIN - (left + tip.offsetWidth));
     shift = Math.max(shift, Math.min(0, MARGIN - left));
     tip.style.setProperty('--ref-offset-x', Math.round(shift) + 'px');
+    bridgeLines(tip, rects, left + shift);
+  }
+
+  /* Een term over meer regels: de tooltip staat onder de laatste regel, maar
+     recht omlaag vanaf de eerste regel komt de muis naast het laatste stuk van
+     de term, buiten de wrapper, en dan sluit de tooltip (1.4.13). ::after
+     overbrugt die strook: van de onderkant van de eerste regel tot de tooltip,
+     rechts van het laatste stuk van de term. Over de term zelf ligt hij niet,
+     dus een klik op de term blijft op de term. Coördinaten ten opzichte van de
+     tooltip zonder transform; de rand van de tooltip telt mee. */
+  function bridgeLines(tip, rects, tipLeft) {
+    var props = ['--ref-brug-top', '--ref-brug-left', '--ref-brug-width', '--ref-brug-height'];
+    var first = rects[0];
+    var last = rects[rects.length - 1];
+    var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    var tipTop = last.bottom + 0.25 * rem;
+    var right = Math.max(tipLeft + tip.offsetWidth, first.right);
+    var border = tip.clientLeft || 0;
+    if (rects.length < 2 || last.right >= right) {
+      for (var i = 0; i < props.length; i++) tip.style.removeProperty(props[i]);
+      return;
+    }
+    tip.style.setProperty(props[0], Math.round(first.bottom - tipTop - border) + 'px');
+    tip.style.setProperty(props[1], Math.round(last.right - tipLeft - border) + 'px');
+    tip.style.setProperty(props[2], Math.round(right - last.right) + 'px');
+    tip.style.setProperty(props[3], Math.round(tipTop - first.bottom) + 'px');
   }
   function onShow(e) {
     var wrapper = e.target.closest && e.target.closest('.ref-wrapper');
