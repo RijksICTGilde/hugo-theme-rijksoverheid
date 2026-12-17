@@ -134,6 +134,17 @@
   block-size: calc(0.25rem + 1px);
 }
 
+/* Brug voor een term over meer regels: references.js zet de maten als de
+   tooltip opengaat (bridgeLines). Zonder die maten is hij leeg. */
+.ref-tooltip::after {
+  content: "";
+  position: absolute;
+  inset-block-start: var(--ref-brug-top, 0);
+  inset-inline-start: var(--ref-brug-left, 0);
+  inline-size: var(--ref-brug-width, 0);
+  block-size: var(--ref-brug-height, 0);
+}
+
 .ref-wrapper:hover .ref-tooltip,
 .ref-wrapper:focus-within .ref-tooltip {
   display: block;
