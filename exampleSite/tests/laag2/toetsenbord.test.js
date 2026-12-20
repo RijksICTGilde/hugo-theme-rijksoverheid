@@ -449,6 +449,214 @@ describe("bron-tooltip (1.4.10, 1.4.13, 2.4.7)", () => {
     }
   });
 
+  /* Een eigen term als <a> over meer regels, zoals een site die voetnoten tot
+     tooltips maakt: een <a> breekt over regels, de <button> van het theme niet.
+     `voor` en `na` staan in dezelfde alinea voor en achter de wrapper. */
+  async function termOverRegels(page, { breedte = "34rem", voor = "een omschrijving van de gebruikte ", tekst = "hardware, besturingsprogrammatuur en toepassingsprogrammatuur", na = ";" } = {}) {
+    return page.evaluate(({ breedte, voor, tekst, na }) => {
+      document.querySelector("#meer-regels")?.closest("p").remove();
+      const origineel = [...document.querySelectorAll(".ref-wrapper")].find((w) => w.querySelector(".ref-tooltip a"));
+      const wrapper = origineel.cloneNode(true);
+      wrapper.id = "meer-regels";
+      const term = document.createElement("a");
+      term.className = "ref-term";
+      term.href = "#meer-regels";
+      term.setAttribute("aria-describedby", wrapper.querySelector(".ref-term").getAttribute("aria-describedby"));
+      term.textContent = tekst;
+      wrapper.querySelector(".ref-term").replaceWith(term);
+      const alinea = document.createElement("p");
+      alinea.style.inlineSize = breedte;
+      alinea.innerHTML = voor;
+      alinea.append(wrapper);
+      alinea.insertAdjacentHTML("beforeend", na);
+      origineel.closest("p").after(alinea);
+      alinea.scrollIntoView({ block: "center" });
+      return [...term.getClientRects()].map((r) => ({ left: r.left, right: r.right, top: r.top, bottom: r.bottom }));
+    }, { breedte, voor, tekst, na });
+  }
+  const tipOpen = (page) => page.$eval("#meer-regels .ref-tooltip", (el) => getComputedStyle(el).display !== "none");
+  const wacht = (ms) => new Promise((klaar) => setTimeout(klaar, ms));
+
+  test("de muis komt van elke plek op de eerste regel van een term over meer regels bij de link in de tooltip (1.4.13)", async () => {
+    const page = await open("/onderdelen/lange-pagina/");
+    try {
+      // Twee vormen: de term begint rechts in de regel, of vooraan en eindigt halverwege de volgende.
+      for (const [naam, vorm] of [["rechts begonnen", {}], ["vooraan begonnen", { breedte: "24rem", voor: "", na: " en de rest van de zin, die nog even doorloopt." }]]) {
+        const regels = await termOverRegels(page, vorm);
+        assert.ok(regels.length > 1, `${naam}: de term loopt niet over meer regels`);
+        const eerste = regels[0];
+        let getoetst = 0;
+        for (const deel of [0.05, 0.5, 0.95]) {
+          await page.mouse.move(0, 0);
+          await wacht(150);
+          const start = { x: eerste.left + (eerste.right - eerste.left) * deel, y: (eerste.top + eerste.bottom) / 2 };
+          await page.mouse.move(start.x, start.y);
+          await wacht(200);
+          assert.ok(await tipOpen(page), `${naam}: de tooltip verschijnt niet bij hover op de term`);
+          const doel = await page.$eval("#meer-regels .ref-tooltip", (el) => {
+            const doos = el.getBoundingClientRect();
+            const link = el.querySelector("a").getBoundingClientRect();
+            return { rechts: doos.right, x: link.left + Math.min(link.width / 2, 20), y: link.top + link.height / 2 };
+          });
+          if (start.x > doel.rechts - 4) continue;
+          getoetst++;
+          // Recht omlaag, in stappen van 3px: fijner dan de ruimte tussen twee regels.
+          const stappen = Math.ceil((doel.y - start.y) / 3);
+          for (let i = 1; i <= stappen; i++) {
+            const y = start.y + ((doel.y - start.y) * i) / stappen;
+            await page.mouse.move(start.x, y);
+            assert.ok(await tipOpen(page), `${naam}, vanaf ${deel * 100}% van de eerste regel: de tooltip sluit ${Math.round(y - start.y)}px lager`);
+          }
+          await page.mouse.move(doel.x, doel.y, { steps: 5 });
+          assert.ok(await tipOpen(page), `${naam}: de tooltip sluit op weg naar de link`);
+          const opLink = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest("#meer-regels .ref-tooltip a") != null, doel);
+          assert.ok(opLink, `${naam}: de link in de tooltip ligt niet onder de muis`);
+        }
+        assert.ok(getoetst >= 2, `${naam}: maar ${getoetst} startpunt(en) boven de tooltip`);
+      }
+    } finally {
+      await page.close();
+    }
+  });
+
+  test("de vastgehouden tooltip sluit buiten de term en de tooltip, met Escape en bij een andere term (1.4.13)", async () => {
+    const page = await open("/onderdelen/lange-pagina/");
+    try {
+      let regels = await termOverRegels(page);
+      let [eerste, laatste] = [regels[0], regels.at(-1)];
+      const naar = async (punt) => {
+        await page.mouse.move(0, 0);
+        await wacht(150);
+        await page.mouse.move(eerste.left + 8, (eerste.top + eerste.bottom) / 2);
+        await wacht(200);
+        await page.mouse.move(punt.x, punt.y, { steps: 6 });
+        await wacht(100);
+      };
+      // Een punt naast het laatste stuk dat niet op een term ligt: buiten de wrapper.
+      const vrij = await page.evaluate(({ eerste, laatste }) => {
+        const y = (laatste.top + laatste.bottom) / 2;
+        for (let x = eerste.right - 8; x > laatste.right; x -= 6) {
+          if (!document.elementFromPoint(x, y)?.closest(".ref-wrapper")) return { x, y };
+        }
+        return null;
+      }, { eerste, laatste });
+      assert.ok(vrij, "geen vrij punt naast het laatste stuk van de term");
+      await naar(vrij);
+      assert.ok(await tipOpen(page), "de tooltip sluit naast het laatste stuk van de term");
+      // Met de tooltip open ligt er niets over de term (de brug van een eerdere poging deed dat wel).
+      for (const [i, r] of regels.entries()) {
+        for (const x of [r.left + 4, (r.left + r.right) / 2, r.right - 4]) {
+          const opTerm = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest("#meer-regels .ref-term") != null, { x, y: (r.top + r.bottom) / 2 });
+          assert.ok(opTerm, `regel ${i + 1} van de term, x ${Math.round(x)}: er ligt iets over de term`);
+        }
+      }
+      // Boven de term weg: dicht.
+      await page.mouse.move(vrij.x, eerste.top - 60, { steps: 10 });
+      await wacht(150);
+      assert.ok(!(await tipOpen(page)), "de tooltip blijft open als de muis boven de term weggaat");
+      // Links naast de tooltip, onder de term: gewone tekst, dicht.
+      await naar(vrij);
+      const tip = await page.$eval("#meer-regels .ref-tooltip", (el) => { const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, bottom: r.bottom }; });
+      const lijnBegin = Math.min(...regels.map((r) => r.left));
+      assert.ok(tip.left - lijnBegin > 20, "de tooltip begint niet rechts van het begin van de regel");
+      await page.mouse.move(tip.left + 6, (tip.top + tip.bottom) / 2, { steps: 6 });
+      assert.ok(await tipOpen(page), "de tooltip sluit op weg naar binnen");
+      await page.mouse.move(lijnBegin + 6, (tip.top + tip.bottom) / 2, { steps: 6 });
+      await wacht(150);
+      assert.ok(!(await tipOpen(page)), "de tooltip blijft open boven tekst links naast de tooltip");
+      // Escape sluit de vastgehouden tooltip, en een nieuwe hover toont hem weer.
+      await naar(vrij);
+      await page.keyboard.press("Escape");
+      await wacht(150);
+      assert.ok(!(await tipOpen(page)), "Escape sluit de vastgehouden tooltip niet");
+      await page.mouse.move(eerste.left + 8, (eerste.top + eerste.bottom) / 2, { steps: 6 });
+      await wacht(200);
+      assert.ok(await tipOpen(page), "na Escape verschijnt de tooltip niet meer bij een nieuwe hover");
+      // Een knop-term van het theme direct achter de term, op de laatste regel. Recht
+      // omlaag komt de muis daarop: dan is alleen diens tooltip open.
+      regels = await termOverRegels(page, { na: " " });
+      [eerste, laatste] = [regels[0], regels.at(-1)];
+      await page.evaluate(() => {
+        const knop = [...document.querySelectorAll(".ref-wrapper")].find((w) => w.querySelector("button.ref-term") && w.id !== "meer-regels").cloneNode(true);
+        knop.id = "knop-erachter";
+        document.querySelector("#meer-regels").after(knop);
+      });
+      const knop = await page.$eval("#knop-erachter .ref-term", (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+      assert.ok(Math.abs(knop.y - (laatste.top + laatste.bottom) / 2) < 6, "de knop-term staat niet op de laatste regel van de term");
+      await naar(knop);
+      const knopOpen = await page.$eval("#knop-erachter .ref-tooltip", (el) => getComputedStyle(el).display !== "none");
+      assert.ok(knopOpen, "de tooltip van de knop-term verschijnt niet");
+      assert.ok(!(await tipOpen(page)), "twee tooltips tegelijk open: de vastgehouden sluit niet bij een andere term");
+    } finally {
+      await page.close();
+    }
+  });
+
+  test("vasthouden laat de tooltip niet knipperen, en Escape houdt hem dicht als de focus verder gaat (1.4.13)", async () => {
+    const page = await open("/onderdelen/lange-pagina/");
+    try {
+      // Een gewone link direct achter de term: daar gaat Tab heen, niet naar een andere term.
+      const regels = await termOverRegels(page, { na: ' <a id="na-link" href="#na-link">verder</a>.' });
+      const [eerste, laatste] = [regels[0], regels.at(-1)];
+      await page.mouse.move(eerste.left + 8, (eerste.top + eerste.bottom) / 2);
+      await wacht(300);
+      // Opacity per frame terwijl de muis de term verlaat: het infaden mag niet opnieuw beginnen.
+      await page.evaluate(() => {
+        window.__opacity = [];
+        const tip = document.querySelector("#meer-regels .ref-tooltip");
+        const meet = () => { window.__opacity.push(parseFloat(getComputedStyle(tip).opacity) || 0); if (window.__opacity.length < 30) requestAnimationFrame(meet); };
+        requestAnimationFrame(meet);
+      });
+      await page.mouse.move(eerste.left + 8, (laatste.top + laatste.bottom) / 2, { steps: 4 });
+      await wacht(600);
+      const opacity = await page.evaluate(() => window.__opacity);
+      assert.ok(await tipOpen(page), "de tooltip sluit naast het laatste stuk van de term");
+      assert.ok(Math.min(...opacity) > 0.9, `de tooltip knippert bij vasthouden: opacity ${opacity.map((o) => o.toFixed(2)).join(" ")}`);
+      // Focus op de term, muis ernaast (vastgehouden), Escape, dan Tab verder: blijft dicht.
+      await page.focus("#meer-regels .ref-term");
+      await page.keyboard.press("Escape");
+      await wacht(150);
+      assert.ok(!(await tipOpen(page)), "Escape sluit de tooltip niet");
+      await page.keyboard.press("Tab");
+      await wacht(150);
+      const opLink = await page.evaluate(() => document.activeElement?.id === "na-link");
+      assert.ok(opLink, "Tab gaat niet naar de link achter de term");
+      assert.ok(!(await tipOpen(page)), "na Escape komt de tooltip terug als de focus verder gaat");
+    } finally {
+      await page.close();
+    }
+  });
+
+  test("op een touchscreen sluit een tik naast de term de tooltip (1.4.13)", async () => {
+    const page = await open("/onderdelen/lange-pagina/", { width: 400, height: 800, hasTouch: true, isMobile: true });
+    try {
+      const regels = await termOverRegels(page, { breedte: "20rem", na: " en daarna nog gewone tekst op dezelfde regel." });
+      assert.ok(regels.length > 1, "de term loopt niet over meer regels");
+      // De term is een link naar zijn eigen anker; springen zou de pagina verschuiven.
+      await page.$eval("#meer-regels .ref-term", (el) => el.addEventListener("click", (e) => e.preventDefault()));
+      await page.touchscreen.tap(regels[0].left + 8, (regels[0].top + regels[0].bottom) / 2);
+      await wacht(300);
+      assert.ok(await tipOpen(page), "een tik op de term opent de tooltip niet");
+      // Gewone tekst op de laatste regel, rechts van de term.
+      const naast = await page.evaluate(() => {
+        const rects = document.querySelector("#meer-regels .ref-term").getClientRects();
+        const laatste = rects[rects.length - 1];
+        const y = (laatste.top + laatste.bottom) / 2;
+        for (let x = laatste.right + 12; x < document.documentElement.clientWidth - 8; x += 6) {
+          const el = document.elementFromPoint(x, y);
+          if (el && !el.closest(".ref-wrapper, a, button")) return { x, y };
+        }
+        return null;
+      });
+      assert.ok(naast, "geen gewone tekst naast het laatste stuk van de term");
+      await page.touchscreen.tap(naast.x, naast.y);
+      await wacht(300);
+      assert.ok(!(await tipOpen(page)), "een tik naast de term sluit de tooltip niet");
+    } finally {
+      await page.close();
+    }
+  });
+
   test("een open tooltip blijft binnen beeld als het venster smaller wordt (1.4.10)", async () => {
     const page = await open("/onderdelen/lange-pagina/");
     const bevindingen = [];

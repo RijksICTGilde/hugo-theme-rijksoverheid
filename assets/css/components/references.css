@@ -135,7 +135,8 @@
 }
 
 .ref-wrapper:hover .ref-tooltip,
-.ref-wrapper:focus-within .ref-tooltip {
+.ref-wrapper:focus-within .ref-tooltip,
+.ref-wrapper.is-held .ref-tooltip {
   display: block;
 
   /* Infaden vanuit display: none; browsers zonder @starting-style tonen de
