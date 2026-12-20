@@ -49,7 +49,8 @@
      en de ruimte erboven, houdt is-held hem open; daarbuiten gaat de class
      eraf, en ook zodra een andere term opengaat. Er ligt niets over de tekst,
      dus wat naast de term staat, blijft aan te klikken. Een term op één regel
-     (ook de knop van het theme) houdt de ::before-brug en krijgt geen is-held. */
+     (ook de knop van het theme) houdt de ::before-brug en wordt niet
+     vastgehouden. Alleen voor een muis, niet bij aanraken. */
   var held = null;
   function inHoldArea(wrapper, e) {
     var tip = wrapper.querySelector('.ref-tooltip');
@@ -75,24 +76,32 @@
     if (!held) return;
     held.classList.remove('is-held');
     held = null;
-    document.removeEventListener('mousemove', onHoldMove);
+    document.removeEventListener('pointermove', onHoldMove);
   }
   function onHoldMove(e) {
     if (held && !held.matches(':hover') && !inHoldArea(held, e)) release();
   }
-  document.addEventListener('mouseout', function (e) {
+  // Alleen voor een muis: een tik op een touchscreen geeft geen pointermove
+  // meer, en een tooltip die dan vastgehouden bleef, ging niet meer dicht.
+  document.addEventListener('pointerout', function (e) {
+    if (e.pointerType !== 'mouse') return;
     var wrapper = e.target.closest && e.target.closest('.ref-wrapper');
     if (!wrapper || (e.relatedTarget && wrapper.contains(e.relatedTarget))) return;
     if (held && held !== wrapper) release();
     // Zonder relatedTarget ging de muis het venster uit.
-    if (!e.relatedTarget || wrapper.classList.contains('is-dismissed') || wrapper.getClientRects().length < 2) return release();
-    // Eerst vasthouden, dan meten: zonder :hover is de tooltip al display: none
-    // en meet hij nul.
+    if (!e.relatedTarget || wrapper.classList.contains('is-dismissed')) return release();
+    // Eerst vasthouden, dan pas iets meten. Meten zonder is-held rekent de
+    // tooltip als display: none; dan speelt het infaden opnieuw en knippert
+    // hij, en meet hij nul.
     held = wrapper;
     wrapper.classList.add('is-held');
-    document.addEventListener('mousemove', onHoldMove);
+    document.addEventListener('pointermove', onHoldMove);
     if (!inHoldArea(wrapper, e)) release();
   });
+  // Scrollen verschuift de pagina onder de muis, zonder pointermove.
+  window.addEventListener('scroll', function () {
+    if (held && !held.matches(':hover')) release();
+  }, { passive: true });
 
   function onShow(e) {
     var wrapper = e.target.closest && e.target.closest('.ref-wrapper');
@@ -120,12 +129,17 @@
     var closed = false;
     for (var i = 0; i < open.length; i++) {
       if (open[i].classList.contains('is-dismissed')) continue;
-      // Alleen vastgehouden, met muis en focus erbuiten: loslaten is sluiten.
-      // is-dismissed zou blijven staan tot de muis de term opnieuw verlaat.
-      if (open[i] === held && !open[i].matches(':hover, :focus-within')) {
+      // Escape laat een vastgehouden tooltip altijd los: anders kwam hij terug
+      // zodra is-dismissed eraf ging (Tab verder). Alleen vastgehouden, met muis
+      // en focus erbuiten: dan is loslaten sluiten, en blijft is-dismissed weg,
+      // want die bleef staan tot de muis de term opnieuw verliet.
+      if (open[i] === held) {
+        var heldOnly = !open[i].matches(':hover, :focus-within');
         release();
-        closed = true;
-        continue;
+        if (heldOnly) {
+          closed = true;
+          continue;
+        }
       }
       // Focus op een link in de tooltip verdwijnt anders met de tooltip, en
       // ligt dan nergens meer (2.4.7). Daarom eerst naar de term.

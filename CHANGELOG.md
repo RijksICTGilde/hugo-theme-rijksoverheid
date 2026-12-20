@@ -16,7 +16,8 @@ volgt [Semantic Versioning](https://semver.org/lang/nl/).
   de regels van de term blijft, of op de tooltip en de ruimte erboven, blijft
   hij open. Hij sluit daarbuiten, met Escape, en zodra een andere term opengaat.
   Er ligt niets over de tekst, dus wat naast de term staat, blijft aan te
-  klikken. Een term op één regel en de knop van het theme veranderen niet.
+  klikken. Dit geldt voor de muis; bij aanraken, bij een term op één regel en
+  bij de knop van het theme verandert niets.
 
 ## [0.4.2] - 2026-12-10
 
