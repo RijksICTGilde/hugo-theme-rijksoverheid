@@ -40,33 +40,58 @@
     var shift = Math.min(0, vw - MARGIN - (left + tip.offsetWidth));
     shift = Math.max(shift, Math.min(0, MARGIN - left));
     tip.style.setProperty('--ref-offset-x', Math.round(shift) + 'px');
-    bridgeLines(tip, rects, left + shift);
   }
 
-  /* Een term over meer regels: de tooltip staat onder de laatste regel, maar
-     recht omlaag vanaf de eerste regel komt de muis naast het laatste stuk van
-     de term, buiten de wrapper, en dan sluit de tooltip (1.4.13). ::after
-     overbrugt die strook: van de onderkant van de eerste regel tot de tooltip,
-     rechts van het laatste stuk van de term. Over de term zelf ligt hij niet,
-     dus een klik op de term blijft op de term. Coördinaten ten opzichte van de
-     tooltip zonder transform; de rand van de tooltip telt mee. */
-  function bridgeLines(tip, rects, tipLeft) {
-    var props = ['--ref-brug-top', '--ref-brug-left', '--ref-brug-width', '--ref-brug-height'];
-    var first = rects[0];
-    var last = rects[rects.length - 1];
-    var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    var tipTop = last.bottom + 0.25 * rem;
-    var right = Math.max(tipLeft + tip.offsetWidth, first.right);
-    var border = tip.clientLeft || 0;
-    if (rects.length < 2 || last.right >= right) {
-      for (var i = 0; i < props.length; i++) tip.style.removeProperty(props[i]);
-      return;
+  /* Een term over meer regels: de tooltip staat onder de laatste regel. Recht
+     omlaag vanaf een eerdere regel komt de muis naast het laatste stuk van de
+     term of tussen twee regels, buiten de wrapper, en dan sloot de tooltip
+     (1.4.13). Zolang de muis binnen de rechthoek om de term en de tooltip
+     blijft, houdt is-held hem open; daarbuiten gaat de class eraf. Er ligt
+     niets over de tekst, dus wat naast de term staat, blijft aan te klikken.
+     Een term op één regel (ook de knop van het theme) houdt de ::before-brug
+     en krijgt geen is-held. */
+  var held = null;
+  function holdBox(wrapper) {
+    var tip = wrapper.querySelector('.ref-tooltip');
+    var rects = wrapper.getClientRects();
+    if (!tip || rects.length < 2) return null;
+    var t = tip.getBoundingClientRect();
+    var box = { left: t.left, right: t.right, top: rects[0].top, bottom: t.bottom };
+    for (var i = 0; i < rects.length; i++) {
+      box.left = Math.min(box.left, rects[i].left);
+      box.right = Math.max(box.right, rects[i].right);
     }
-    tip.style.setProperty(props[0], Math.round(first.bottom - tipTop - border) + 'px');
-    tip.style.setProperty(props[1], Math.round(last.right - tipLeft - border) + 'px');
-    tip.style.setProperty(props[2], Math.round(right - last.right) + 'px');
-    tip.style.setProperty(props[3], Math.round(tipTop - first.bottom) + 'px');
+    return box;
   }
+  function inBox(box, e) {
+    return e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom;
+  }
+  function release() {
+    if (!held) return;
+    held.classList.remove('is-held');
+    held = null;
+    document.removeEventListener('mousemove', onHoldMove);
+  }
+  function onHoldMove(e) {
+    if (!held || held.matches(':hover')) return;
+    var box = holdBox(held);
+    if (!box || !inBox(box, e)) release();
+  }
+  document.addEventListener('mouseout', function (e) {
+    var wrapper = e.target.closest && e.target.closest('.ref-wrapper');
+    if (!wrapper || (e.relatedTarget && wrapper.contains(e.relatedTarget))) return;
+    if (held && held !== wrapper) release();
+    // Zonder relatedTarget ging de muis het venster uit.
+    if (!e.relatedTarget || wrapper.classList.contains('is-dismissed')) return release();
+    // Eerst vasthouden, dan meten: zonder :hover is de tooltip al display: none
+    // en meet hij nul.
+    held = wrapper;
+    wrapper.classList.add('is-held');
+    document.addEventListener('mousemove', onHoldMove);
+    var box = holdBox(wrapper);
+    if (!box || !inBox(box, e)) release();
+  });
+
   function onShow(e) {
     var wrapper = e.target.closest && e.target.closest('.ref-wrapper');
     if (wrapper) placeTooltip(wrapper);
@@ -76,7 +101,7 @@
   // Een ander venster (ook zoomen of draaien) verplaatst de term onder een
   // open tooltip; de oude verschuiving gaf dan alsnog horizontale scroll.
   window.addEventListener('resize', function () {
-    var open = document.querySelectorAll('.ref-wrapper:hover, .ref-wrapper:focus-within');
+    var open = document.querySelectorAll('.ref-wrapper:hover, .ref-wrapper:focus-within, .ref-wrapper.is-held');
     for (var i = 0; i < open.length; i++) placeTooltip(open[i]);
   });
 
@@ -86,10 +111,17 @@
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape' || e.defaultPrevented) return;
     if (document.querySelector('dialog[open]')) return;
-    var open = document.querySelectorAll('.ref-wrapper:hover, .ref-wrapper:focus-within');
+    var open = document.querySelectorAll('.ref-wrapper:hover, .ref-wrapper:focus-within, .ref-wrapper.is-held');
     var closed = false;
     for (var i = 0; i < open.length; i++) {
       if (open[i].classList.contains('is-dismissed')) continue;
+      // Alleen vastgehouden, met muis en focus erbuiten: loslaten is sluiten.
+      // is-dismissed zou blijven staan tot de muis de term opnieuw verlaat.
+      if (open[i] === held && !open[i].matches(':hover, :focus-within')) {
+        release();
+        closed = true;
+        continue;
+      }
       // Focus op een link in de tooltip verdwijnt anders met de tooltip, en
       // ligt dan nergens meer (2.4.7). Daarom eerst naar de term.
       var tip = open[i].querySelector('.ref-tooltip');

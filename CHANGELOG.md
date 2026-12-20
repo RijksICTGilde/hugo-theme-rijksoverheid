@@ -9,12 +9,14 @@ volgt [Semantic Versioning](https://semver.org/lang/nl/).
 
 ### Opgelost
 
-* Bron-tooltip: bij een term over twee regels blijft de tooltip open als de
-  muis van de eerste regel recht omlaag naar de tooltip gaat. Hij sloot
-  onderweg, naast het laatste stuk van de term, en de link erin was met de
-  muis niet te bereiken (WCAG 1.4.13). Een brug rechts van het laatste stuk
-  van de term vangt die strook op; over de term zelf ligt hij niet. Een term
-  op één regel en de knop van het theme veranderen niet.
+* Bron-tooltip: bij een term over meer regels blijft de tooltip open als de
+  muis van een eerdere regel recht omlaag naar de tooltip gaat. Hij sloot
+  onderweg, naast het laatste stuk van de term of tussen twee regels, en de
+  link erin was met de muis niet te bereiken (WCAG 1.4.13). Zolang de muis
+  binnen de rechthoek om de term en de tooltip blijft, blijft hij open; Escape
+  sluit hem. Er ligt niets over de tekst, dus wat naast de term staat, blijft
+  aan te klikken. Een term op één regel en de knop van het theme veranderen
+  niet.
 
 ## [0.4.2] - 2026-12-10
 
