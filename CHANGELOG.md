@@ -7,6 +7,8 @@ volgt [Semantic Versioning](https://semver.org/lang/nl/).
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-20
+
 ### Opgelost
 
 * Bron-tooltip: bij een term over meer regels blijft de tooltip open als de
@@ -547,6 +549,7 @@ Eerste publieke release.
   `.yamllint` voor consistente code en docs.
 * GitHub Actions workflows voor lint, publiccode-validatie en releases.
 
+[0.4.3]: https://github.com/RijksICTGilde/hugo-theme-rijksoverheid/releases/tag/v0.4.3
 [0.4.2]: https://github.com/RijksICTGilde/hugo-theme-rijksoverheid/releases/tag/v0.4.2
 [0.4.1]: https://github.com/RijksICTGilde/hugo-theme-rijksoverheid/releases/tag/v0.4.1
 [0.4.0]: https://github.com/RijksICTGilde/hugo-theme-rijksoverheid/releases/tag/v0.4.0
