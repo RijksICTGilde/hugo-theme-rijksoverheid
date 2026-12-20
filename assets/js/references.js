@@ -45,26 +45,31 @@
   /* Een term over meer regels: de tooltip staat onder de laatste regel. Recht
      omlaag vanaf een eerdere regel komt de muis naast het laatste stuk van de
      term of tussen twee regels, buiten de wrapper, en dan sloot de tooltip
-     (1.4.13). Zolang de muis binnen de rechthoek om de term en de tooltip
-     blijft, houdt is-held hem open; daarbuiten gaat de class eraf. Er ligt
-     niets over de tekst, dus wat naast de term staat, blijft aan te klikken.
-     Een term op één regel (ook de knop van het theme) houdt de ::before-brug
-     en krijgt geen is-held. */
+     (1.4.13). Zolang de muis op de regels van de term blijft, of op de tooltip
+     en de ruimte erboven, houdt is-held hem open; daarbuiten gaat de class
+     eraf, en ook zodra een andere term opengaat. Er ligt niets over de tekst,
+     dus wat naast de term staat, blijft aan te klikken. Een term op één regel
+     (ook de knop van het theme) houdt de ::before-brug en krijgt geen is-held. */
   var held = null;
-  function holdBox(wrapper) {
+  function inHoldArea(wrapper, e) {
     var tip = wrapper.querySelector('.ref-tooltip');
     var rects = wrapper.getClientRects();
-    if (!tip || rects.length < 2) return null;
-    var t = tip.getBoundingClientRect();
-    var box = { left: t.left, right: t.right, top: rects[0].top, bottom: t.bottom };
-    for (var i = 0; i < rects.length; i++) {
-      box.left = Math.min(box.left, rects[i].left);
-      box.right = Math.max(box.right, rects[i].right);
+    if (!tip || rects.length < 2) return false;
+    var x = e.clientX;
+    var y = e.clientY;
+    var first = rects[0];
+    var last = rects[rects.length - 1];
+    var left = first.left;
+    var right = first.right;
+    for (var i = 1; i < rects.length; i++) {
+      left = Math.min(left, rects[i].left);
+      right = Math.max(right, rects[i].right);
     }
-    return box;
-  }
-  function inBox(box, e) {
-    return e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom;
+    // De regels van de term, van de bovenkant van de eerste tot de onderkant van de laatste.
+    if (x >= left && x <= right && y >= first.top && y <= last.bottom) return true;
+    // De tooltip, doorgetrokken tot de onderkant van de laatste regel.
+    var t = tip.getBoundingClientRect();
+    return x >= t.left && x <= t.right && y >= last.bottom && y <= t.bottom;
   }
   function release() {
     if (!held) return;
@@ -73,28 +78,28 @@
     document.removeEventListener('mousemove', onHoldMove);
   }
   function onHoldMove(e) {
-    if (!held || held.matches(':hover')) return;
-    var box = holdBox(held);
-    if (!box || !inBox(box, e)) release();
+    if (held && !held.matches(':hover') && !inHoldArea(held, e)) release();
   }
   document.addEventListener('mouseout', function (e) {
     var wrapper = e.target.closest && e.target.closest('.ref-wrapper');
     if (!wrapper || (e.relatedTarget && wrapper.contains(e.relatedTarget))) return;
     if (held && held !== wrapper) release();
     // Zonder relatedTarget ging de muis het venster uit.
-    if (!e.relatedTarget || wrapper.classList.contains('is-dismissed')) return release();
+    if (!e.relatedTarget || wrapper.classList.contains('is-dismissed') || wrapper.getClientRects().length < 2) return release();
     // Eerst vasthouden, dan meten: zonder :hover is de tooltip al display: none
     // en meet hij nul.
     held = wrapper;
     wrapper.classList.add('is-held');
     document.addEventListener('mousemove', onHoldMove);
-    var box = holdBox(wrapper);
-    if (!box || !inBox(box, e)) release();
+    if (!inHoldArea(wrapper, e)) release();
   });
 
   function onShow(e) {
     var wrapper = e.target.closest && e.target.closest('.ref-wrapper');
-    if (wrapper) placeTooltip(wrapper);
+    if (!wrapper) return;
+    // Eén tooltip tegelijk: een andere term laat de vastgehouden los.
+    if (held && held !== wrapper) release();
+    placeTooltip(wrapper);
   }
   document.addEventListener('mouseover', onShow);
   document.addEventListener('focusin', onShow);

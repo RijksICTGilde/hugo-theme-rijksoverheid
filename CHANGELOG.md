@@ -12,11 +12,11 @@ volgt [Semantic Versioning](https://semver.org/lang/nl/).
 * Bron-tooltip: bij een term over meer regels blijft de tooltip open als de
   muis van een eerdere regel recht omlaag naar de tooltip gaat. Hij sloot
   onderweg, naast het laatste stuk van de term of tussen twee regels, en de
-  link erin was met de muis niet te bereiken (WCAG 1.4.13). Zolang de muis
-  binnen de rechthoek om de term en de tooltip blijft, blijft hij open; Escape
-  sluit hem. Er ligt niets over de tekst, dus wat naast de term staat, blijft
-  aan te klikken. Een term op één regel en de knop van het theme veranderen
-  niet.
+  link erin was met de muis niet te bereiken (WCAG 1.4.13). Zolang de muis op
+  de regels van de term blijft, of op de tooltip en de ruimte erboven, blijft
+  hij open. Hij sluit daarbuiten, met Escape, en zodra een andere term opengaat.
+  Er ligt niets over de tekst, dus wat naast de term staat, blijft aan te
+  klikken. Een term op één regel en de knop van het theme veranderen niet.
 
 ## [0.4.2] - 2026-12-10
 
