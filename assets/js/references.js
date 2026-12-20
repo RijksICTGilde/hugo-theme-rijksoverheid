@@ -98,10 +98,11 @@
     document.addEventListener('pointermove', onHoldMove);
     if (!inHoldArea(wrapper, e)) release();
   });
-  // Scrollen verschuift de pagina onder de muis, zonder pointermove.
-  window.addEventListener('scroll', function () {
+  // Scrollen verschuift de pagina onder de muis, zonder pointermove. In de
+  // capture-fase, zodat ook een scrollende tabel of codeblok meetelt.
+  document.addEventListener('scroll', function () {
     if (held && !held.matches(':hover')) release();
-  }, { passive: true });
+  }, { capture: true, passive: true });
 
   function onShow(e) {
     var wrapper = e.target.closest && e.target.closest('.ref-wrapper');
