@@ -7,6 +7,26 @@ volgt [Semantic Versioning](https://semver.org/lang/nl/).
 
 ## [Unreleased]
 
+### Breaking
+
+* **`coolgray` bestaat niet meer**, net als in NLDD DS 0.35.0.
+  `--primitives-color-coolgray-*` heet nu
+  `--primitives-color-lintblauw-neutral-*`, met dezelfde waarden.
+  `--primitives-color-reference-coolgray` vervalt.
+
+### Overstappen
+
+* Zoek in je eigen CSS en scripts naar `coolgray`. Vervang
+  `--primitives-color-coolgray-*` door `--primitives-color-neutral-*`: die
+  naam bestond al en heeft dezelfde waarden. Gebruik je
+  `--primitives-color-reference-coolgray`, kies dan een stap van
+  `--primitives-color-neutral-*`. Hugo geeft geen fout als je dit overslaat.
+
+### Gewijzigd
+
+* `tools/nldd/` gebruikt NLDD DS 0.35.0, met de nieuwe plaats van de
+  stylesheets. De overige kleuren en de iconen zijn niet veranderd.
+
 ## [0.4.3] - 2026-12-20
 
 ### Opgelost

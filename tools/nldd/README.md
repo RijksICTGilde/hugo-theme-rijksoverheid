@@ -22,6 +22,6 @@ Commit `package.json`, `package-lock.json` en de gewijzigde bestanden samen. Daa
 
 ## Bestanden
 
-- `tokens.js`: alle kleurschalen, referentiekleuren, functionele aliassen en typografie, plus `--theme-neutral-<stap>` (coolgray met meer verzadiging in dark).
+- `tokens.js`: alle kleurschalen, referentiekleuren, functionele aliassen en typografie, plus `--theme-neutral-<stap>` (lintblauw-neutral met meer verzadiging in dark).
 - `iconen.js`: de iconen uit de tabel `ICONS`, met de klassen die CSS en JS verwachten. Een icoon dat NLDD hernoemt, geeft een foutmelding.
 - `NLDD_DIR` wijst naar een andere uitgepakte pakketmap, bijvoorbeeld om een nieuwe versie te proberen zonder `npm install`.
