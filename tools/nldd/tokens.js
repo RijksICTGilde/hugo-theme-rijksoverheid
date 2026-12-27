@@ -5,8 +5,8 @@
  *
  * Neemt alle kleurschalen, de referentiekleuren, de functionele aliassen en
  * de typografieschaal over, en voegt een eigen verzadigde neutrale schaal toe
- * (--theme-neutral-<stap>): dezelfde lichtheid en tint als coolgray van NLDD DS,
- * maar met meer verzadiging aan de donkere kant, zodat de donkere
+ * (--theme-neutral-<stap>): dezelfde lichtheid en tint als lintblauw-neutral van
+ * NLDD DS, maar met meer verzadiging aan de donkere kant, zodat de donkere
  * achtergrond blauw blijft in plaats van grijs. De eigen
  * --primitives-color-neutral-* van NLDD DS blijft ongewijzigd.
  *
@@ -24,9 +24,9 @@ const ROOT = resolve(HERE, "..", "..");
 const NLDD_DIR = resolve(process.env.NLDD_DIR || join(HERE, "node_modules", "@nldd", "design-system"));
 const OUTPUT = "assets/css/nldd-primitives.css";
 
-// Functionele aliassen, zelfde koppeling als in variables.css van NLDD DS
+// Functionele aliassen, zelfde koppeling als in theme-base.css van NLDD DS
 const ALIASES = {
-  neutral: "coolgray",
+  neutral: "lintblauw-neutral",
   accent: "lintblauw",
   success: "groen",
   warning: "oranje",
@@ -34,10 +34,10 @@ const ALIASES = {
   mark: "donkergeel",
 };
 
-// Neutral van het theme: coolgray met minimaal deze chroma zodra de
-// lichtheid onder de grens zit. Boven de grens blijft coolgray ongewijzigd,
-// zodat papierwit en lichte tekst neutraal blijven.
-const NEUTRAL_BASE = "coolgray";
+// Neutral van het theme: lintblauw-neutral met minimaal deze chroma zodra de
+// lichtheid onder de grens zit. Boven de grens blijft lintblauw-neutral
+// ongewijzigd, zodat papierwit en lichte tekst neutraal blijven.
+const NEUTRAL_BASE = "lintblauw-neutral";
 const NEUTRAL_MIN_CHROMA = 0.042;
 const NEUTRAL_LIGHTNESS_LIMIT = 0.56;
 
@@ -48,7 +48,7 @@ function lees(pad) {
 // Geeft { schaal: { stap: waarde } }; de volgorde van het bronbestand blijft
 function parsePalettes(css) {
   const scales = {};
-  const re = /--primitives-color-([a-z]+)-(\d+):\s*([^;]+);/g;
+  const re = /--primitives-color-([a-z]+(?:-neutral)?)-(\d+):\s*([^;]+);/g;
   for (const [, scale, step, value] of css.matchAll(re)) {
     (scales[scale] ??= {})[Number(step)] = value.trim();
   }
@@ -126,11 +126,15 @@ function buildCSS({ scales, references, typography, version }) {
 
 // Pad (relatief aan de root van het theme) -> inhoud
 function generate() {
-  const variables = lees("dist/css/variables.css");
-  const palettes = parsePalettes(lees("dist/css/colors.generated.css"));
+  const themeBase = lees("dist/css/theme-base.css");
+  const neutrals = parsePalettes(lees("dist/css/colors/neutral.generated.css"));
   const { version } = JSON.parse(lees("package.json"));
-  const scales = Object.fromEntries(Object.entries(palettes).filter(([naam]) => naam !== "reference"));
-  return { [OUTPUT]: buildCSS({ scales, references: parseReferences(variables), typography: parseTypography(variables), version }) };
+  // NLDD DS levert een neutrale schaal per thema; het theme gebruikt alleen die van lintblauw
+  const scales = {
+    [NEUTRAL_BASE]: neutrals[NEUTRAL_BASE],
+    ...parsePalettes(lees("dist/css/colors/accent.generated.css")),
+  };
+  return { [OUTPUT]: buildCSS({ scales, references: parseReferences(themeBase), typography: parseTypography(themeBase), version }) };
 }
 
 export { parsePalettes, parseReferences, parseTypography, boostChroma, buildCSS, generate, ROOT };

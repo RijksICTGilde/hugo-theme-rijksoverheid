@@ -3,7 +3,7 @@
    1000-N in dark. Voor tekst en lijnen volstaat dus één stap. Achtergronden
    krijgen wel twee stappen: gespiegeld wit (stap 0) is zwart (stap 1000),
    en de pagina moet in dark de donkerste laag blijven. De neutrale schaal is
-   --theme-neutral-*: coolgray met meer verzadiging, zodat dark blauw blijft. */
+   --theme-neutral-*: lintblauw-neutral met meer verzadiging, zodat dark blauw blijft. */
 :root {
   color-scheme: light dark;
 
